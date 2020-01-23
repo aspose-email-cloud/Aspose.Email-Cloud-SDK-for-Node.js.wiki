@@ -36,22 +36,17 @@ contactProperties.body.internalProperties
 ```
 
 If image is not located on storage yet, it can be converted to Base64 and parsed using [aiBcrParse](https://github.com/aspose-email-cloud/aspose-email-cloud-node/blob/master/doc/EmailApi.md#aibcrparse) methods:
-```csharp
+```typescript
 //Read image from file and convert it to Base64 string
-var bytes = File.ReadAllBytes("some/business/card/image/file/on/disk");
-var base64Image = Convert.ToBase64String(bytes);
-var result = await emailApi.AiBcrParseAsync(new AiBcrParseRequest(new AiBcrBase64Rq(null,
-    new List<AiBcrBase64Image> {new AiBcrBase64Image(true, base64Image)})));
+var imageData = fs.readFileSync('some/business/card/image/file/on/disk').toString('base64');
+var result = await api.aiBcrParse(new requests.AiBcrParseRequest(
+    new models.AiBcrBase64Rq(undefined, [new models.AiBcrBase64Image(true, imageData)])));
 //Result contains all recognized VCard objects (only the one in our case)
-var contactProperties = result.Value.First();
-
+var contactProperties = result.body.value[0];
 //VCard object is available as a list of properties, without any external calls:
-var primitiveProperties = contactProperties.InternalProperties
-    .Where(property => property is PrimitiveObject)
-    .Select(property => property as PrimitiveObject)
-    .ToList();
-foreach(var primitiveProperty in primitiveProperties)
-{
-    System.Console.WriteLine($"Property name: {primitiveProperty.Name}, value: {primitiveProperty.Value}");
-}
+contactProperties.internalProperties
+    .filter(property => property.type == 'PrimitiveObject')
+    .map(property => property as models.PrimitiveObject)
+    .forEach(property =>
+        console.log('Property name:' + property.name + ' value:' + property.value));
 ```
