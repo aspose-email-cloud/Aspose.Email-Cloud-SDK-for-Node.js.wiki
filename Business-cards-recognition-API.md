@@ -1,3 +1,5 @@
+This is a business card scanner, which allows you to convert captured business card and name card images into a vCard format to store contacts. Convert images into VCard file.
+![Business card recognition](images/bcr.jpg)
 Use [aiBcrParseStorage](https://github.com/aspose-email-cloud/aspose-email-cloud-node/blob/master/doc/EmailApi.md#aibcrparsestorage) methods to recognize VCard from image located on storage:
 ```typescript
 var folder = 'some/folder/on/storage';
