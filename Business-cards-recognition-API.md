@@ -6,19 +6,24 @@ var imageData = fs.readFileSync('some/business/card/image/file/on/disk');
 //Supports different image formats: PNG, JPEG, BMP, TIFF, GIF, etc.
 var storageFileName = 'someFileName.png';
 // Upload business card image to storage
-await api.uploadFile(new requests.UploadFileRequest(folder + '/' + storageFileName, imageData, storage));
-var outFolder = 'some/other/folder/on/storage'; //Business card recognition results will be saved here
+await api.uploadFile(
+    new requests.UploadFileRequest(
+         folder + '/' + storageFileName, imageData, storage));
+//Business card recognition results will be saved to outFolder:
+var outFolder = 'some/other/folder/on/storage';
 await api.createFolder(new requests.CreateFolderRequest(outFolder, storage));
 // Call business card recognition action
 var result = await api.aiBcrParseStorage(
     new requests.AiBcrParseStorageRequest(new models.AiBcrParseStorageRq(
         null,
-        [new models.AiBcrImageStorageFile( //We can process multiple images in one request
-            true, //the image contains only one business card (you can upload image with multiple cards on it)
+        // We can process multiple images in one request:
+        [new models.AiBcrImageStorageFile(
+            true, //the image contains only one business card
             new models.StorageFileLocation(storage, folder, storageFileName))],
         new models.StorageFolderLocation(storage, outFolder))));
 // Get file name from recognition result
-//result.body.value can contain multiple files, if we sent multicard images or multiple images
+// result.body.value can contain multiple files,
+// if we sent multicard images or multiple images
 var contactFile = result.body.value[0];
 // You can download the VCard file, which produced by the recognition method ...
 var contactBinary = await api.downloadFile(new requests.DownloadFileRequest(
@@ -26,8 +31,9 @@ var contactBinary = await api.downloadFile(new requests.DownloadFileRequest(
 // ... and print it to console
 console.log(contactBinary.body.toString());
 // Also, you can get VCard object properties’ list using Contact API
-var contactProperties = await api.getContactProperties(new requests.GetContactPropertiesRequest(
-    'vcard', contactFile.fileName, contactFile.folderPath, contactFile.storage));
+var contactProperties = await api.getContactProperties(
+    new requests.GetContactPropertiesRequest(
+        'vcard', contactFile.fileName, contactFile.folderPath, contactFile.storage));
 //All VCard’s properties are available as a list.
 //Complex properties are represented as hierarchical structures.
 //Let's print all primitive properties’ values:
