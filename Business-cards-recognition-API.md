@@ -1,49 +1,38 @@
 Use [aiBcrParseStorage](https://github.com/aspose-email-cloud/aspose-email-cloud-node/blob/master/doc/EmailApi.md#aibcrparsestorage) methods to recognize VCard from image located on storage:
-```csharp
-// Upload a business card image to storage
-var storageName = "First Storage"; //Your storage name
-var imageFileName = "someFileName.png"; //Supports different image formats: PNG, JPEG, BMP, TIFF, GIF, etc.
-using (var stream = File.OpenRead("some/business/card/image/file/on/disk"))
-{
-    await emailApi.UploadFileAsync(new UploadFileRequest(imageFileName, stream, storageName));
-}
-
-var outFolder = "some/folder/on/storage"; //Business card recognition results will be saved here
-await emailApi.CreateFolderAsync(new CreateFolderRequest(outFolder, storageName));
+```typescript
+var folder = 'some/folder/on/storage';
+var storage = 'First Storage'; //Your storage name
+var imageData = fs.readFileSync('some/business/card/image/file/on/disk');
+var storageFileName = 'someFileName.png'; //Supports different image formats: PNG, JPEG, BMP, TIFF, GIF, etc.
+// Upload business card image to storage
+await api.uploadFile(new requests.UploadFileRequest(folder + '/' + storageFileName, imageData, storage));
+var outFolder = 'some/other/folder/on/storage'; //Business card recognition results will be saved here
+await api.createFolder(new requests.CreateFolderRequest(outFolder, storage));
 // Call business card recognition action
-var result = await emailApi.AiBcrParseStorageAsync(new AiBcrParseStorageRequest(
-    new AiBcrParseStorageRq(null,
-        new List<AiBcrImageStorageFile> //We can process multiple images in one 
-            {new AiBcrImageStorageFile(
-                true, //Flag isSingle determines that image contains single VCard or more.
-                      //Only single VCard on image variant is supported in current version.
-                new StorageFileLocation(storageName, string.Empty, imageFileName))},
-        new StorageFolderLocation(storageName, outFolder))));
-// Get file name from a recognition result
-var contactFile = result.Value.First(); //result.Value can contain multiple files, if we sent multicard images or multiple images
-
+var result = await api.aiBcrParseStorage(
+    new requests.AiBcrParseStorageRequest(new models.AiBcrParseStorageRq(
+        null,
+        [new models.AiBcrImageStorageFile( //We can process multiple images in one request
+            true, //the image contains only one business card (you can upload image with multiple cards on it)
+            new models.StorageFileLocation(storage, folder, storageFileName))],
+        new models.StorageFolderLocation(storage, outFolder))));
+// Get file name from recognition result
+var contactFile = result.body.value[0]; //result.body.value can contain multiple files, if we sent multicard images or multiple images
 // You can download the VCard file, which produced by the recognition method ...
-using (var contactFileStream = await emailApi.DownloadFileAsync(new DownloadFileRequest(
-    $"{contactFile.FolderPath}/{contactFile.FileName}", contactFile.Storage)))
-//... and save it to the "contact.vcf" file
-using (var fileStream = File.Create("path/to/contact.vcf"))
-{
-    contactFileStream.CopyTo(fileStream);
-}
-
+var contactBinary = await api.downloadFile(new requests.DownloadFileRequest(
+    contactFile.folderPath + '/' + contactFile.fileName, storage));
+// ... and print it to console
+console.log(contactBinary.body.toString());
 // Also, you can get VCard object properties’ list using Contact API
-var contactProperties = await emailApi.GetContactPropertiesAsync(new GetContactPropertiesRequest(
-    "vcard", contactFile.FileName, contactFile.FolderPath, contactFile.Storage));
+var contactProperties = await api.getContactProperties(new requests.GetContactPropertiesRequest(
+    'vcard', contactFile.fileName, contactFile.folderPath, contactFile.storage));
 //All VCard’s properties are available as a list. Complex properties are represented as hierarchical structures.
 //Let's print all primitive properties’ values:
-var primitiveProperties = contactProperties.InternalProperties
-    .Where(property => property is PrimitiveObject)
-    .Select(property => property as PrimitiveObject)
-    .ToList();
-foreach(var primitiveProperty in primitiveProperties)
-{
-    System.Console.WriteLine($"Property name: {primitiveProperty.Name}, value: {primitiveProperty.Value}");
-}
+contactProperties.body.internalProperties
+    .filter(property => property.type == 'PrimitiveObject')
+    .map(property => property as models.PrimitiveObject)
+    .forEach(property =>
+        console.log('Property name:' + property.name + ' value:' + property.value));
 ```
 
 If image is not located on storage yet, it can be converted to Base64 and parsed using [aiBcrParse](https://github.com/aspose-email-cloud/aspose-email-cloud-node/blob/master/doc/EmailApi.md#aibcrparse) methods:
