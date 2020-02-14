@@ -4,3 +4,5 @@
 ## EML/iCalendar/VCard support
 - [**The Model API for operating Email/iCalendar/VCard files**](https://github.com/aspose-email-cloud/aspose-email-cloud-node/wiki/Model-API)
 - [**The Email file converter**](https://github.com/aspose-email-cloud/aspose-email-cloud-node/wiki/Email-Converter)
+## Automatic email configuration discover API
+- [**Discover email configuration**](https://github.com/aspose-email-cloud/aspose-email-cloud-node/wiki/Discover-Email-Config)
